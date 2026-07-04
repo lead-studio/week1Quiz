@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Let's revise Week 1</title>
+    <style>
+        :root {
+            --red: #C62828;
+            --blue: #1565C0;
+            --white: #FAFAFA;
+            --light-red: #FFEBEE;
+            --light-blue: #E3F2FD;
+            --green: #2E7D32;
+            --light-green: #E8F5E9;
+            --dark-text: #212121;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #F5F5F5;
+            color: var(--dark-text);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, var(--blue), #0D47A1);
+            color: white;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(21, 101, 192, 0.3);
+        }
+
+        header h1 {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .quiz-card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            border-left: 5px solid var(--blue);
+            transition: all 0.3s ease;
+        }
+
+        .question-number {
+            display: inline-block;
+            background: var(--blue);
+            color: white;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .blank {
+            display: inline-block;
+            min-width: 150px;
+            border-bottom: 3px solid var(--blue);
+            margin: 0 5px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .option-btn {
+            flex: 1 1 calc(50% - 6px);
+            min-width: 200px;
+            padding: 15px 20px;
+            border: 2px solid #E0E0E0;
+            border-radius: 10px;
+            background: white;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            font-weight: 500;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--blue);
+            background: var(--light-blue);
+            transform: translateY(-2px);
+        }
+
+        .option-btn.correct {
+            border-color: var(--green);
+            background: var(--light-green);
+            color: var(--green);
+            font-weight: 600;
+        }
+
+        .option-btn.wrong {
+            border-color: var(--red);
+            background: var(--light-red);
+            color: var(--red);
+            text-decoration: line-through;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .option-btn:disabled.correct {
+            opacity: 1;
+        }
+
+        .help-btn {
+            display: none;
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: var(--red);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .help-btn:hover {
+            background: #B71C1C;
+            transform: translateY(-1px);
+        }
+
+        .help-btn.visible {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .help-content {
+            display: none;
+            margin-top: 15px;
+            padding: 15px 20px;
+            background: #FFF3E0;
+            border-left: 4px solid #FF9800;
+            border-radius: 0 8px 8px 0;
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+
+        .help-content.visible {
+            display: block;
+        }
+
+        .feedback {
+            display: none;
+            margin-top: 15px;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .feedback.correct {
+            display: block;
+            background: var(--light-green);
+            color: var(--green);
+            border-left: 4px solid var(--green);
+        }
+
+        .feedback.wrong {
+            display: block;
+            background: var(--light-red);
+            color: var(--red);
+            border-left: 4px solid var(--red);
+        }
+
+        .progress-container {
+            position: sticky;
+            bottom: 0;
+            background: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 24px;
+            background: #E0E0E0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--green), #43A047);
+            border-radius: 12px;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.85rem;
+            font-weight: 600;
+            min-width: 40px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            padding: 15px;
+            background: #F5F5F5;
+            border-radius: 8px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .stat-value.correct-stat { color: var(--green); }
+        .stat-value.wrong-stat { color: var(--red); }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #757575;
+            margin-top: 4px;
+        }
+
+        .results-screen {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .results-screen h2 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .results-screen .score {
+            font-size: 3rem;
+            font-weight: 800;
+            margin: 20px 0;
+        }
+
+        .restart-btn {
+            margin-top: 20px;
+            padding: 15px 40px;
+            background: var(--blue);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .restart-btn:hover {
+            background: #0D47A1;
+            transform: translateY(-2px);
+        }
+
+        .next-btn {
+            display: none;
+            margin-top: 15px;
+            padding: 12px 30px;
+            background: var(--blue);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .next-btn.visible {
+            display: inline-block;
+        }
+
+        .next-btn:hover {
+            background: #0D47A1;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            header h1 {
+                font-size: 1.5rem;
+            }
+
+            header p {
+                font-size: 0.95rem;
+            }
+
+            .quiz-card {
+                padding: 18px;
+            }
+
+            .question-text {
+                font-size: 1.05rem;
+            }
+
+            .option-btn {
+                flex: 1 1 100%;
+                font-size: 1rem;
+                padding: 12px 15px;
+            }
+
+            .stats {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 Let's revise Week 1</h1>
+            <p>Complete each sentence with the correct lexical item</p>
+        </header>
+
+        <div id="quiz-area">
+            <!-- Questions will be injected here -->
+        </div>
+
+        <div class="results-screen" id="results-screen">
+            <h2>🎉 Quiz Complete!</h2>
+            <p>Your final score:</p>
+            <div class="score" id="final-score"></div>
+            <p id="results-message"></p>
+            <button class="restart-btn" onclick="restartQuiz()">🔄 Restart Quiz</button>
+        </div>
+
+        <div class="progress-container" id="progress-container">
+            <div class="progress-label">
+                <span>Progress</span>
+                <span id="progress-text">0 / 35</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progress-bar" style="width: 0%">0%</div>
+            </div>
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-value correct-stat" id="correct-count">0</div>
+                    <div class="stat-label">✅ Correct</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value wrong-stat" id="wrong-count">0</div>
+                    <div class="stat-label">❌ Mistakes</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="remaining-count" style="color: var(--blue);">35</div>
+                    <div class="stat-label">📝 Remaining</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const definitions = {
+            "cram for": "to study intensively in a short period before an exam",
+            "past papers": "previous examination papers used for practice",
+            "mnemonics": "memory techniques or aids to help you remember information",
+            "a first draft": "the initial version of a piece of writing, subject to revision",
+            "write up the final version": "to produce the completed, polished copy of a document",
+            "acknowledge": "to recognise or accept the truth or existence of something",
+            "assess": "to evaluate or judge the quality, importance, or value of something",
+            "academic journals": "scholarly publications containing research articles written by experts",
+            "open educational resources": "freely accessible teaching and learning materials available online",
+            "inter-library loan": "a service allowing a library to borrow books from another library for its users",
+            "equality of opportunity": "the principle that all people should have the same chances to succeed",
+            "selective schooling": "an education system that admits students based on academic ability or tests",
+            "comprehensive schooling": "a system providing education to all children regardless of ability or background",
+            "elitism": "the belief that certain people deserve privileges because of their superior abilities or status",
+            "league tables": "published rankings of schools or universities based on performance data",
+            "perpetuate": "to cause something (often negative) to continue indefinitely",
+            "two-tier systems": "structures divided into two levels, often creating inequality",
+            "better-off": "having more money; more financially prosperous",
+            "well-endowed": "having abundant resources, especially financial",
+            "less well-off": "having limited financial resources; poorer",
+            "scholarship": "a grant or payment made to support a student's education, awarded for academic merit",
+            "bursary": "a grant given to a student, especially one based on financial need",
+            "excel": "to be exceptionally good at or proficient in something",
+            "student loans": "money borrowed by students to finance their education, repaid after graduation",
+            "undergraduates": "university students studying for their first degree (e.g., BA, BSc)",
+            "postgraduates": "students who have completed a first degree and are studying for an advanced degree",
+            "tuition fee": "the charge for instruction at a school, college, or university",
+            "tertiary education": "education at the college or university level, following secondary education",
+            "curriculum reform": "changes made to the content and structure of a programme of study",
+            "continuous education": "learning opportunities available throughout life, often for adults",
+            "syllabus": "an outline of the subjects and topics covered in a course of study",
+            "guidelines": "official recommendations or principles to direct action or decisions",
+            "bullying": "the repeated use of force or coercion to intimidate or harm others",
+            "mature students": "adult learners who return to education after a gap, typically over 21",
+            "special needs education": "instruction designed to accommodate learners with physical, emotional, or learning disabilities"
+        };
+
+        const questions = [
+            { text: "If you haven't started studying until the night before the exam, you'll have to _______________ it.", options: ["cram for", "assess", "acknowledge", "excel"], correct: "cram for" },
+            { text: "The best way to prepare for the finals is to go through _______________ from previous years.", options: ["past papers", "syllabus", "guidelines", "league tables"], correct: "past papers" },
+            { text: "She created _______________ to help her memorise the periodic table.", options: ["mnemonics", "academic journals", "open educational resources", "student loans"], correct: "mnemonics" },
+            { text: "Before submitting your dissertation, make sure you are satisfied with _______________.", options: ["a first draft", "the final version", "the syllabus", "the guidelines"], correct: "a first draft" },
+            { text: "After revising the essay twice, it's time to _______________.", options: ["write up the final version", "cram for", "acknowledge", "assess"], correct: "write up the final version" },
+            { text: "In academic writing, you must _______________ all sources you have consulted.", options: ["acknowledge", "assess", "perpetuate", "excel"], correct: "acknowledge" },
+            { text: "Examiners will _______________ your essay based on clarity, argument, and evidence.", options: ["assess", "acknowledge", "cram for", "perpetuate"], correct: "assess" },
+            { text: "Researchers typically publish their findings in peer-reviewed _______________.", options: ["academic journals", "past papers", "league tables", "syllabus"], correct: "academic journals" },
+            { text: "The university library provides access to many _______________ available at no cost.", options: ["open educational resources", "student loans", "tuition fees", "bursaries"], correct: "open educational resources" },
+            { text: "The book was unavailable, so the librarian arranged an _______________ from the national library.", options: ["inter-library loan", "open educational resource", "scholarship", "continuous education"], correct: "inter-library loan" },
+            { text: "Every child deserves _______________, regardless of their family's income.", options: ["equality of opportunity", "elitism", "a two-tier system", "a league table"], correct: "equality of opportunity" },
+            { text: "Critics argue that _______________ disadvantages children who develop academically later.", options: ["selective schooling", "comprehensive schooling", "continuous education", "curriculum reform"], correct: "selective schooling" },
+            { text: "In a _______________, all children attend the same type of school regardless of ability.", options: ["comprehensive schooling", "selective schooling", "two-tier system", "inter-library loan"], correct: "comprehensive schooling" },
+            { text: "The headmaster was accused of _______________ when he suggested only certain students deserved extra funding.", options: ["elitism", "equality of opportunity", "bullying", "curriculum reform"], correct: "elitism" },
+            { text: "Parents often consult _______________ to compare school performance before choosing a school.", options: ["league tables", "syllabus", "guidelines", "past papers"], correct: "league tables" },
+            { text: "Funding cuts will only _______________ the existing inequalities in the education system.", options: ["perpetuate", "acknowledge", "assess", "excel"], correct: "perpetuate" },
+            { text: "The country's education system remains a _______________, with private schools alongside underfunded state schools.", options: ["two-tier system", "comprehensive school", "open educational resource", "inter-library loan"], correct: "two-tier system" },
+            { text: "Children from _______________ families often have access to private tutors and enrichment activities.", options: ["better-off", "less well-off", "mature", "undergraduate"], correct: "better-off" },
+            { text: "Oxford and Cambridge are among the most _______________ universities in the world.", options: ["well-endowed", "less well-off", "mature", "postgraduate"], correct: "well-endowed" },
+            { text: "Students from _______________ backgrounds may struggle to afford university accommodation.", options: ["less well-off", "better-off", "well-endowed", "mature"], correct: "less well-off" },
+            { text: "She won a full _______________ to study law at Cambridge because of her outstanding grades.", options: ["scholarship", "bursary", "student loan", "tuition fee"], correct: "scholarship" },
+            { text: "Unlike a scholarship, a _______________ is usually awarded on the basis of financial need.", options: ["bursary", "scholarship", "student loan", "tuition fee"], correct: "bursary" },
+            { text: "He truly _______________ in mathematics, winning the national competition three years in a row.", options: ["excels", "assesses", "acknowledges", "perpetuates"], correct: "excels" },
+            { text: "Many graduates are still paying off their _______________ well into their thirties.", options: ["student loans", "scholarships", "bursaries", "tuition fees"], correct: "student loans" },
+            { text: "During her second year, the _______________ were required to choose a specialisation.", options: ["undergraduates", "postgraduates", "mature students", "scholarships"], correct: "undergraduates" },
+            { text: "The department admitted fifteen new _______________ to pursue their master's degrees.", options: ["postgraduates", "undergraduates", "mature students", "guidelines"], correct: "postgraduates" },
+            { text: "The _______________ at this private school are over £30,000 per year.", options: ["tuition fees", "student loans", "bursaries", "scholarships"], correct: "tuition fees" },
+            { text: "After leaving school, she enrolled in _______________ to study engineering.", options: ["tertiary education", "continuous education", "special needs education", "selective schooling"], correct: "tertiary education" },
+            { text: "The government announced a major _______________ to reduce the emphasis on rote learning.", options: ["curriculum reform", "guidelines", "syllabus", "league table"], correct: "curriculum reform" },
+            { text: "Many adults return to college for _______________ to update their professional skills.", options: ["continuous education", "tertiary education", "selective schooling", "comprehensive schooling"], correct: "continuous education" },
+            { text: "The teacher handed out the _______________ so students knew what topics would be covered.", options: ["syllabus", "guidelines", "league table", "bursary"], correct: "syllabus" },
+            { text: "The Ministry of Education published new _______________ on how to support students with dyslexia.", options: ["guidelines", "syllabus", "league tables", "past papers"], correct: "guidelines" },
+            { text: "The school has a zero-tolerance policy towards _______________ of any kind.", options: ["bullying", "elitism", "curriculum reform", "continuous education"], correct: "bullying" },
+            { text: "As a _______________, she returned to university at age 42 to study psychology.", options: ["mature student", "postgraduate", "undergraduate", "scholarship holder"], correct: "mature student" },
+            { text: "The new centre provides _______________ for children with autism and learning difficulties.", options: ["special needs education", "comprehensive schooling", "continuous education", "tertiary education"], correct: "special needs education" }
+        ];
+
+        let questionQueue = [...Array(questions.length).keys()];
+        let currentIndex = 0;
+        let correctCount = 0;
+        let wrongCount = 0;
+        let totalQuestions = questions.length;
+        let answeredQuestions = new Set();
+        let retryQueue = [];
+        let allDone = false;
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function getShuffledOptions(options, correctAnswer) {
+            const shuffled = [...options];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function renderQuestion(qIndex, isRetry = false) {
+            const q = questions[qIndex];
+            const shuffledOptions = getShuffledOptions(q.options, q.correct);
+            const questionId = `question-${qIndex}`;
+            const blankText = q.text.replace("_______________", `<span class="blank" id="blank-${qIndex}">_______________</span>`);
+
+            const card = document.createElement("div");
+            card.className = "quiz-card";
+            card.id = questionId;
+            card.dataset.qIndex = qIndex;
+            card.dataset.isRetry = isRetry;
+
+            let optionsHTML = "";
+            shuffledOptions.forEach((option, i) => {
+                optionsHTML += `<button class="option-btn" onclick="checkAnswer(${qIndex}, '${option.replace(/'/g, "\\'")}', this)">${option}</button>`;
+            });
+
+            card.innerHTML = `
+                <span class="question-number">Question ${answeredQuestions.size + 1} ${isRetry ? '(Retry)' : ''}</span>
+                <p class="question-text">${blankText}</p>
+                <div class="options">${optionsHTML}</div>
+                <button class="help-btn" id="help-${qIndex}" onclick="showHelp(${qIndex})">💡 Help – Show Definition</button>
+                <div class="help-content" id="help-content-${qIndex}">
+                    <strong>Definition:</strong> ${definitions[q.correct]}
+                </div>
+                <div class="feedback" id="feedback-${qIndex}"></div>
+            `;
+
+            document.getElementById("quiz-area").appendChild(card);
+        }
+
+        function checkAnswer(qIndex, selectedAnswer, btnElement) {
+            const q = questions[qIndex];
+            const card = document.getElementById(`question-${qIndex}`);
+            const buttons = card.querySelectorAll(".option-btn");
+            const blank = document.getElementById(`blank-${qIndex}`);
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const helpBtn = document.getElementById(`help-${qIndex}`);
+
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (selectedAnswer === q.correct) {
+                btnElement.classList.add("correct");
+                blank.textContent = q.correct;
+                blank.style.borderColor = "var(--green)";
+                blank.style.color = "var(--green)";
+                feedback.textContent = "✅ Correct!";
+                feedback.className = "feedback correct";
+
+                correctCount++;
+                answeredQuestions.add(qIndex);
+                retryQueue = retryQueue.filter(idx => idx !== qIndex);
+
+                setTimeout(() => {
+                    card.style.opacity = "0.5";
+                    card.style.transform = "scale(0.98)";
+                    setTimeout(() => {
+                        card.remove();
+                        loadNextQuestion();
+                    }, 400);
+                }, 1200);
+            } else {
+                btnElement.classList.add("wrong");
+                blank.textContent = "_______________";
+                blank.style.borderColor = "var(--red)";
+                feedback.textContent = `❌ Incorrect. The answer was not "${selectedAnswer}".`;
+                feedback.className = "feedback wrong";
+                helpBtn.classList.add("visible");
+
+                wrongCount++;
+                if (!retryQueue.includes(qIndex)) {
+                    retryQueue.push(qIndex);
+                }
+
+                // Re-enable other buttons except the wrong one
+                buttons.forEach(btn => {
+                    if (btn !== btnElement) btn.disabled = false;
+                });
+
+                // Remove from main queue if it was there
+                questionQueue = questionQueue.filter(idx => idx !== qIndex);
+            }
+
+            updateProgress();
+        }
+
+        function showHelp(qIndex) {
+            const helpContent = document.getElementById(`help-content-${qIndex}`);
+            helpContent.classList.toggle("visible");
+        }
+
+        function loadNextQuestion() {
+            if (questionQueue.length === 0 && retryQueue.length === 0) {
+                showResults();
+                return;
+            }
+
+            if (questionQueue.length === 0 && retryQueue.length > 0) {
+                // Shuffle retry queue
+                shuffleArray(retryQueue);
+                questionQueue = [...retryQueue];
+                retryQueue = [];
+            }
+
+            const nextIndex = questionQueue.shift();
+            renderQuestion(nextIndex, false);
+        }
+
+        function updateProgress() {
+            const total = totalQuestions;
+            const answered = answeredQuestions.size;
+            const percentage = Math.round((answered / total) * 100);
+            const remaining = total - answered;
+
+            document.getElementById("progress-text").textContent = `${answered} / ${total}`;
+            document.getElementById("progress-bar").style.width = `${percentage}%`;
+            document.getElementById("progress-bar").textContent = `${percentage}%`;
+            document.getElementById("correct-count").textContent = correctCount;
+            document.getElementById("wrong-count").textContent = wrongCount;
+            document.getElementById("remaining-count").textContent = remaining;
+        }
+
+        function showResults() {
+            document.getElementById("quiz-area").classList.add("hidden");
+            document.getElementById("progress-container").classList.add("hidden");
+            document.getElementById("results-screen").style.display = "block";
+
+            const percentage = Math.round((correctCount / totalQuestions) * 100);
+            document.getElementById("final-score").textContent = `${correctCount}/${totalQuestions} (${percentage}%)`;
+            document.getElementById("final-score").style.color = percentage >= 80 ? "var(--green)" : percentage >= 50 ? "#FF9800" : "var(--red)";
+
+            let message = "";
+            if (percentage >= 90) message = "🌟 Outstanding! You have an excellent command of this vocabulary!";
+            else if (percentage >= 75) message = "👏 Great job! Review the items you missed to reach perfection.";
+            else if (percentage >= 50) message = "📖 Good effort! Keep practising the items you found difficult.";
+            else message = "💪 Keep studying! Go through the definitions and try again.";
+            document.getElementById("results-message").textContent = message;
+        }
+
+        function restartQuiz() {
+            questionQueue = [...Array(questions.length).keys()];
+            shuffleArray(questionQueue);
+            currentIndex = 0;
+            correctCount = 0;
+            wrongCount = 0;
+            answeredQuestions.clear();
+            retryQueue = [];
+            allDone = false;
+
+            document.getElementById("quiz-area").innerHTML = "";
+            document.getElementById("quiz-area").classList.remove("hidden");
+            document.getElementById("progress-container").classList.remove("hidden");
+            document.getElementById("results-screen").style.display = "none";
+            updateProgress();
+
+            // Render first 3 questions
+            for (let i = 0; i < 3 && questionQueue.length > 0; i++) {
+                const qIndex = questionQueue.shift();
+                renderQuestion(qIndex, false);
+            }
+        }
+
+        // Initialize
+        shuffleArray(questionQueue);
+        // Render first 3 questions
+        const initialCount = Math.min(3, questionQueue.length);
+        for (let i = 0; i < initialCount; i++) {
+            const qIndex = questionQueue.shift();
+            renderQuestion(qIndex, false);
+        }
+    </script>
+</body>
+</html>
